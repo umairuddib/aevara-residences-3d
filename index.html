@@ -88,6 +88,26 @@ footer a{color:#c7d2cc;text-decoration:none;margin-right:1.4rem}
 @media(max-width:900px){.detail-grid{grid-template-columns:1fr}.tooltip{display:none}.band{left:8%;right:16%}
  .panel{left:1rem;right:1rem;bottom:1rem;width:auto;padding:1.4rem}.top-actions .pill-btn:first-child{display:none}
  .rail{right:.7rem}.logo .name{font-size:1rem}}
+
+/* 3D FLOOR VIEW */
+.floor-overlay{position:fixed;inset:0;z-index:80;background:radial-gradient(80% 70% at 50% 30%,#0a1f18,#03060a 70%);display:none;overflow:auto}
+.floor-overlay.open{display:block}
+.floor-head{max-width:1240px;margin:auto;padding:1.6rem 1.4rem 0;display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap}
+.floor-head h2{font-family:Georgia,serif;font-weight:400;font-size:2.2rem}
+.floor-head .coll{letter-spacing:.3em;color:var(--em);font-weight:900;font-size:.75rem}
+.floor-close{margin-left:auto;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:.65rem 1.3rem;font-weight:800;cursor:pointer}
+.floor-stage{perspective:1500px;display:grid;place-items:center;padding:3.2rem 1rem 1rem;min-height:62vh;cursor:grab;user-select:none}
+.floor-stage:active{cursor:grabbing}
+.plate{position:relative;width:min(880px,92vw);height:min(560px,58vh);transform-style:preserve-3d;transition:transform .15s ease}
+.plate .base{position:absolute;inset:0;background:linear-gradient(145deg,#12291f,#08160f);border:2px solid rgba(46,230,168,.65);border-radius:1.2rem;box-shadow:0 70px 120px rgba(0,0,0,.75),inset 0 0 80px rgba(46,230,168,.12)}
+.room{position:absolute;border:1.5px solid rgba(46,230,168,.75);background:linear-gradient(160deg,rgba(46,230,168,.20),rgba(46,230,168,.05));border-radius:.8rem;transform:translateZ(34px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;padding:.6rem;text-align:center;transition:.25s}
+.room:hover{background:rgba(46,230,168,.34);transform:translateZ(58px)}
+.room b{font-family:Georgia,serif;font-weight:400;font-size:clamp(.95rem,2vw,1.3rem)}
+.room small{color:#bfe9d8;letter-spacing:.14em;font-size:.66rem;font-weight:800}
+.room .ic{font-size:1.5rem}
+.floor-foot{max-width:1240px;margin:auto;padding:0 1.4rem 3rem;display:flex;gap:.8rem;flex-wrap:wrap;align-items:center}
+.floor-foot .hint{color:#aebbb4}
+.floor-foot a,.floor-foot button{text-decoration:none;font-weight:900;padding:.85rem 1.5rem;border-radius:.9rem;cursor:pointer}
 </style></head><body>
 
 <!-- INTERACTIVE TOWER EXPLORER -->
@@ -160,6 +180,16 @@ footer a{color:#c7d2cc;text-decoration:none;margin-right:1.4rem}
 <span style="margin-left:auto">Worli, South Mumbai • 20 Levels</span>
 </footer>
 
+
+<!-- 3D FLOOR VIEW -->
+<div class="floor-overlay" id="floorOverlay">
+<div class="floor-head"><h2 id="fTitle">Level 6 — Residence A</h2><span class="coll" id="fColl"></span>
+<button class="floor-close" onclick="closeFloor()">✕ Close floor</button></div>
+<div class="floor-stage" id="floorStage"><div class="plate" id="plate"><div class="base"></div><div id="rooms3d"></div></div></div>
+<div class="floor-foot"><span class="hint">⟷ Drag to rotate the floor • Hover a room to lift it</span>
+<button class="btn-em" onclick="closeFloor();document.getElementById('tour').scrollIntoView({behavior:'smooth'})">◎ Enter 360° Tour</button>
+<a class="btn-dark" href="https://wa.me/910000000000?text=Hi%20Aevara%20Residences!%20I%20want%20details." target="_blank" rel="noopener">WhatsApp Concierge</a></div>
+</div>
 <script>
 const COLLECTIONS=[
  {range:'L15–L20',levels:[15,20],name:'The Aevara Crown Penthouses',sub:'4 & 5 BHK Sky Mansions',price:'₹ 14.20 Cr+',type:'Penthouse'},
@@ -178,14 +208,14 @@ function residences(level){
  });}
 const rail=document.getElementById('rail'),band=document.getElementById('band'),tip=document.getElementById('tooltip');
 for(let l=20;l>=1;l--){const b=document.createElement('button');b.textContent=l;b.title='Level '+l;
- b.onclick=()=>selectLevel(l,true);b.onmouseenter=()=>previewLevel(l);rail.appendChild(b)}
+ b.onclick=()=>{selectLevel(l,false);openFloor(l,0)};b.onmouseenter=()=>previewLevel(l);rail.appendChild(b)}
 function levelTop(level){return 12+(20-level)/19*62} /* % down the facade */
 function previewLevel(level){
  const c=collOf(level),r=residences(level)[0];
  band.style.top=levelTop(level)+'%';tip.style.top=`calc(${levelTop(level)}% - 40px)`;
  tip.innerHTML=`<div class="t-lvl">Level ${level}</div><div class="t-name">${c.name.toUpperCase()}</div>
  <p>${c.sub}<br>Starting from</p><div class="t-price">${r.price}</div>
- <div class="t-cta" onclick="selectLevel(${level},true)">● Click to fly into Level ${level}</div>`;
+ <div class="t-cta" onclick="selectLevel(${level},false);openFloor(${level},0)">● Click to open Level ${level} 3D floor</div>`;
  [...rail.children].forEach(b=>b.classList.toggle('active',+b.textContent===level));
 }
 function selectLevel(level,scroll){
@@ -194,7 +224,7 @@ function selectLevel(level,scroll){
  document.getElementById('dLevel').textContent='Level '+level;
  document.getElementById('dColl').textContent=c.name.toUpperCase();
  document.getElementById('resList').innerHTML=list.map((r,i)=>`
-  <button class="res ${i===selectedRes?'active':''}" onclick="pickRes(${i})">
+  <button class="res ${i===selectedRes?'active':''}" onclick="pickRes(${i});openFloor(currentLevel,${i})">
    <span><b>${r.name}</b><small>🛏 ${r.bhk} &nbsp;🛁 ${r.baths} &nbsp;△ ${r.sqft} sq.ft RERA Carpet &nbsp;● ${r.view}</small></span>
    <span class="right"><span class="avail">AVAILABLE</span><div class="rprice">${r.price}</div></span>
   </button>`).join('');
@@ -206,7 +236,7 @@ function selectLevel(level,scroll){
 }
 function pickRes(i){selectedRes=i;selectLevel(currentLevel,false)}
 document.getElementById('collections').innerHTML=COLLECTIONS.map(c=>`
- <button class="collection" data-name="${c.name}" onclick="selectLevel(${c.levels[1]},true)">
+ <button class="collection" data-name="${c.name}" onclick="selectLevel(${c.levels[1]},false);openFloor(${c.levels[1]},0)">
  <span class="lvl">${c.range}</span><span><b>${c.name}</b><small>${c.sub}</small></span>
  <span class="price">${c.price}</span></button>`).join('');
 previewLevel(16);selectLevel(6,false);previewLevel(16);
@@ -219,6 +249,35 @@ const ROOMS=['img-lounge.jpg','img-interior.jpg','img-skyline.jpg'];
 const pano=document.getElementById('pano');let px=-18,dragging=false,startX=0,startPx=0;
 function applyPano(){pano.style.transform=`translateX(${px}%)`}
 function setRoom(i){pano.src=ROOMS[i];px=-18;applyPano();
+/* ---- 3D floor view: click floor/residence opens full room layout ---- */
+const ROOM_LAYOUT=[
+ {name:'Grand Living Lounge',ic:'🛋',x:2,y:4,w:46,h:52},
+ {name:'Kitchen & Dining',ic:'🍽',x:50,y:4,w:24,h:34},
+ {name:'Balcony Deck',ic:'🌅',x:76,y:4,w:22,h:52},
+ {name:'Master Suite',ic:'🛏',x:2,y:58,w:34,h:38},
+ {name:'Bedroom 2',ic:'🛏',x:38,y:58,w:28,h:38},
+ {name:'Baths & Utility',ic:'🛁',x:68,y:58,w:30,h:38}];
+function openFloor(level,resIdx){
+ const list=residences(level),r=list[resIdx??selectedRes],c=collOf(level);
+ document.getElementById('fTitle').textContent=`Level ${level} — ${r.name.split('—')[0].trim()}`;
+ document.getElementById('fColl').textContent=`${r.bhk.toUpperCase()} • ${r.sqft} SQ.FT • ${r.price}`;
+ document.getElementById('rooms3d').innerHTML=ROOM_LAYOUT.map(rm=>`
+  <div class="room" style="left:${rm.x}%;top:${rm.y}%;width:${rm.w}%;height:${rm.h}%">
+  <span class="ic">${rm.ic}</span><b>${rm.name}</b><small>${r.view.split('(')[0].trim().toUpperCase()}</small></div>`).join('');
+ document.getElementById('floorOverlay').classList.add('open');
+ document.body.style.overflow='hidden';rotY=-14;applyPlate();
+}
+function closeFloor(){document.getElementById('floorOverlay').classList.remove('open');document.body.style.overflow=''}
+let rotY=-14,rotX=52,fDrag=false,fStartX=0,fStartRot=0;
+const plate=document.getElementById('plate'),fStage=document.getElementById('floorStage');
+function applyPlate(){plate.style.transform=`rotateX(${rotX}deg) rotateZ(${rotY}deg)`}
+fStage.addEventListener('pointerdown',e=>{fDrag=true;fStartX=e.clientX;fStartRot=rotY;fStage.setPointerCapture(e.pointerId)});
+fStage.addEventListener('pointermove',e=>{if(!fDrag)return;
+ rotY=Math.min(38,Math.max(-48,fStartRot+(e.clientX-fStartX)/6));applyPlate()});
+fStage.addEventListener('pointerup',()=>fDrag=false);
+if(location.hash==='#floor')openFloor(16,0);
+addEventListener('keydown',e=>{if(e.key==='Escape')closeFloor()});
+
  [...document.getElementById('rooms').children].forEach((b,j)=>b.classList.toggle('active',i===j));
  if(i>0)document.getElementById('tour').scrollIntoView({behavior:'smooth'});}
 const tour=document.getElementById('tour');
@@ -227,4 +286,33 @@ tour.addEventListener('pointermove',e=>{if(!dragging)return;
  px=Math.min(0,Math.max(-41,startPx+(e.clientX-startX)/innerWidth*55));applyPano()});
 tour.addEventListener('pointerup',()=>dragging=false);
 applyPano();
+/* ---- 3D floor view: click floor/residence opens full room layout ---- */
+const ROOM_LAYOUT=[
+ {name:'Grand Living Lounge',ic:'🛋',x:2,y:4,w:46,h:52},
+ {name:'Kitchen & Dining',ic:'🍽',x:50,y:4,w:24,h:34},
+ {name:'Balcony Deck',ic:'🌅',x:76,y:4,w:22,h:52},
+ {name:'Master Suite',ic:'🛏',x:2,y:58,w:34,h:38},
+ {name:'Bedroom 2',ic:'🛏',x:38,y:58,w:28,h:38},
+ {name:'Baths & Utility',ic:'🛁',x:68,y:58,w:30,h:38}];
+function openFloor(level,resIdx){
+ const list=residences(level),r=list[resIdx??selectedRes],c=collOf(level);
+ document.getElementById('fTitle').textContent=`Level ${level} — ${r.name.split('—')[0].trim()}`;
+ document.getElementById('fColl').textContent=`${r.bhk.toUpperCase()} • ${r.sqft} SQ.FT • ${r.price}`;
+ document.getElementById('rooms3d').innerHTML=ROOM_LAYOUT.map(rm=>`
+  <div class="room" style="left:${rm.x}%;top:${rm.y}%;width:${rm.w}%;height:${rm.h}%">
+  <span class="ic">${rm.ic}</span><b>${rm.name}</b><small>${r.view.split('(')[0].trim().toUpperCase()}</small></div>`).join('');
+ document.getElementById('floorOverlay').classList.add('open');
+ document.body.style.overflow='hidden';rotY=-14;applyPlate();
+}
+function closeFloor(){document.getElementById('floorOverlay').classList.remove('open');document.body.style.overflow=''}
+let rotY=-14,rotX=52,fDrag=false,fStartX=0,fStartRot=0;
+const plate=document.getElementById('plate'),fStage=document.getElementById('floorStage');
+function applyPlate(){plate.style.transform=`rotateX(${rotX}deg) rotateZ(${rotY}deg)`}
+fStage.addEventListener('pointerdown',e=>{fDrag=true;fStartX=e.clientX;fStartRot=rotY;fStage.setPointerCapture(e.pointerId)});
+fStage.addEventListener('pointermove',e=>{if(!fDrag)return;
+ rotY=Math.min(38,Math.max(-48,fStartRot+(e.clientX-fStartX)/6));applyPlate()});
+fStage.addEventListener('pointerup',()=>fDrag=false);
+if(location.hash==='#floor')openFloor(16,0);
+addEventListener('keydown',e=>{if(e.key==='Escape')closeFloor()});
+
 </script></body></html>
