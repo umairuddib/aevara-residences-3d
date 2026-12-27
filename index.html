@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AEVARA Residences — Where Architecture Meets the Horizon</title>
+<meta name="description" content="Interactive 3D tower explorer. Luxury residences, sky suites and penthouses.">
+<style>
+*{box-sizing:border-box;margin:0}:root{--em:#2ee6a8;--em2:#0fbf8f;--ink:#04070c}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--ink);color:#eef3f1;overflow-x:hidden}
+.serif{font-family:Georgia,'Times New Roman',serif}
+/* HERO / TOWER EXPLORER */
+.explorer{position:relative;min-height:100dvh;overflow:hidden}
+.explorer .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;filter:brightness(.82) saturate(1.1);transform:scale(1.06);transition:transform 1.2s ease}
+.explorer:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,8,14,.72),transparent 55%),linear-gradient(0deg,rgba(3,8,14,.85),transparent 45%),linear-gradient(180deg,rgba(3,8,14,.55),transparent 30%)}
+.topbar{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:flex-start;gap:1rem;padding:1.4rem 2rem}
+.logo{display:flex;gap:.9rem;align-items:center;text-decoration:none;color:#fff}
+.logo .mark{width:46px;height:46px;border-radius:12px;background:linear-gradient(145deg,#0c2b22,#05140f);border:1px solid rgba(46,230,168,.5);display:grid;place-items:center;font-family:Georgia,serif;font-size:1.4rem;color:var(--em)}
+.logo .name{letter-spacing:.34em;font-size:1.25rem}.logo .name span{color:var(--em)}
+.logo small{display:block;letter-spacing:.08em;color:#c7d2cc;font-size:.72rem;margin-top:.25rem}
+.top-actions{margin-left:auto;display:flex;gap:.7rem;align-items:center}
+.pill-btn{border:1px solid rgba(46,230,168,.55);color:#dff7ec;background:rgba(4,20,15,.55);backdrop-filter:blur(8px);padding:.65rem 1.2rem;border-radius:999px;font-weight:700;cursor:pointer;text-decoration:none;font-size:.9rem}
+.pill-btn.solid{background:linear-gradient(135deg,var(--em),var(--em2));color:#03251a;border:0}
+.panel{position:absolute;z-index:5;left:2rem;bottom:2.2rem;width:min(470px,calc(100vw - 4rem));background:rgba(4,14,18,.78);backdrop-filter:blur(18px);border:1px solid rgba(46,230,168,.35);border-left:3px solid var(--em);border-radius:1.4rem;padding:1.9rem}
+.eyebrow{letter-spacing:.38em;color:var(--em);font-size:.72rem;font-weight:900}
+.panel h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(2rem,4vw,2.9rem);line-height:1.12;margin:.8rem 0}
+.panel h1 em{color:var(--em);font-style:italic}
+.panel>p{color:#c7d2cc;line-height:1.65;margin-bottom:1.4rem}
+.collection{display:flex;align-items:center;gap:1rem;width:100%;text-align:left;background:rgba(46,230,168,.07);border:1px solid rgba(46,230,168,.22);border-radius:1rem;padding:.95rem 1.1rem;margin-bottom:.7rem;cursor:pointer;color:#fff;transition:.2s}
+.collection:hover,.collection.active{background:rgba(46,230,168,.16);border-color:var(--em);transform:translateX(4px)}
+.collection .lvl{background:rgba(46,230,168,.18);color:var(--em);font-weight:900;font-size:.78rem;padding:.35rem .6rem;border-radius:.55rem;white-space:nowrap}
+.collection b{display:block;font-size:1rem}.collection small{color:#aebbb4}
+.collection .price{margin-left:auto;color:var(--em);font-weight:900;white-space:nowrap}
+/* level rail + highlight */
+.rail{position:absolute;z-index:6;right:1.6rem;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:.42rem;background:rgba(4,14,18,.55);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:.9rem .55rem}
+.rail button{width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:transparent;color:#c7d2cc;font-size:.62rem;font-weight:800;cursor:pointer}
+.rail button:hover,.rail button.active{background:var(--em);color:#03251a;border-color:var(--em)}
+.band{position:absolute;z-index:4;left:38%;right:9%;height:34px;border-top:2px solid var(--em);border-bottom:2px solid var(--em);background:linear-gradient(90deg,transparent,rgba(46,230,168,.28),transparent);box-shadow:0 0 34px rgba(46,230,168,.55);transition:top .45s ease;pointer-events:none}
+.tooltip{position:absolute;z-index:6;right:11%;width:270px;background:rgba(4,14,18,.88);backdrop-filter:blur(14px);border:1px solid rgba(46,230,168,.4);border-radius:1.1rem;padding:1.1rem 1.2rem;transition:top .45s ease}
+.tooltip .t-lvl{font-family:Georgia,serif;font-size:1.25rem}.tooltip .t-name{letter-spacing:.18em;color:var(--em);font-size:.68rem;font-weight:900;margin:.3rem 0 .6rem}
+.tooltip p{color:#c7d2cc;font-size:.88rem;line-height:1.55}.tooltip .t-price{color:#fff;font-weight:900;margin-top:.6rem}
+.tooltip .t-cta{color:var(--em);font-size:.82rem;font-weight:800;margin-top:.5rem;cursor:pointer}
+/* LEVEL DETAIL */
+.detail{background:linear-gradient(180deg,#04070c,#06110d);padding:0 0 4.5rem}
+.facade{height:52vh;position:relative;overflow:hidden}
+.facade img{width:100%;height:100%;object-fit:cover;object-position:center 65%}
+.facade:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#04070c,transparent 55%)}
+.detail-inner{max-width:1240px;margin:auto;padding:0 1.4rem}
+.detail-head{display:flex;align-items:baseline;gap:1.2rem;flex-wrap:wrap;margin:-3.2rem 0 1.6rem;position:relative;z-index:2}
+.detail-head .back{color:#c7d2cc;border:1px solid rgba(255,255,255,.25);background:rgba(4,14,18,.7);padding:.55rem 1.1rem;border-radius:999px;cursor:pointer;font-weight:700}
+.detail-head h2{font-family:Georgia,serif;font-weight:400;font-size:2.4rem}
+.detail-head .coll{letter-spacing:.3em;color:var(--em);font-weight:900;font-size:.78rem}
+.detail-grid{display:grid;grid-template-columns:1.7fr 1fr;gap:1.6rem;align-items:start}
+.res-head{letter-spacing:.3em;color:var(--em);font-size:.72rem;font-weight:900;margin-bottom:1rem}
+.res{display:flex;align-items:center;gap:1rem;width:100%;text-align:left;background:rgba(46,230,168,.05);border:1px solid rgba(255,255,255,.1);border-radius:1.1rem;padding:1.15rem 1.3rem;margin-bottom:.8rem;cursor:pointer;color:#fff;transition:.2s}
+.res:hover,.res.active{border-color:var(--em);background:rgba(46,230,168,.12)}
+.res b{font-size:1.05rem;display:block}.res small{color:#aebbb4;display:block;margin-top:.3rem;line-height:1.6}
+.res .right{margin-left:auto;text-align:right}
+.avail{display:inline-block;background:rgba(46,230,168,.18);color:var(--em);border:1px solid rgba(46,230,168,.5);font-size:.68rem;font-weight:900;letter-spacing:.14em;padding:.3rem .7rem;border-radius:999px}
+.res .rprice{font-weight:900;margin-top:.55rem}
+.selected{background:rgba(255,255,255,.04);border:1px solid rgba(46,230,168,.35);border-radius:1.4rem;padding:1.7rem;position:sticky;top:1.4rem}
+.selected .s-label{letter-spacing:.3em;color:#aebbb4;font-size:.7rem;font-weight:900}
+.selected h3{font-family:Georgia,serif;font-weight:400;font-size:1.55rem;margin:.7rem 0 .4rem}
+.selected p{color:#c7d2cc;line-height:1.65}
+.selected .btns{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:1.3rem}
+.selected .btns a,.selected .btns button{text-align:center;text-decoration:none;font-weight:900;padding:.85rem .6rem;border-radius:.9rem;cursor:pointer;font-size:.9rem}
+.btn-em{background:linear-gradient(135deg,var(--em),var(--em2));color:#03251a;border:0}
+.btn-dark{background:rgba(255,255,255,.06);color:#eef3f1;border:1px solid rgba(255,255,255,.2)}
+/* 360 INTERIOR */
+.tour{position:relative;height:92dvh;overflow:hidden;cursor:grab;user-select:none}
+.tour:active{cursor:grabbing}
+.tour .pano{position:absolute;top:0;left:0;height:100%;width:170%;max-width:none;object-fit:cover;will-change:transform}
+.tour .shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(3,8,14,.55),transparent 40%);pointer-events:none}
+.tour .tag-chip{position:absolute;z-index:3;background:rgba(4,14,18,.78);backdrop-filter:blur(8px);border:1px solid rgba(46,230,168,.45);color:#dff7ec;padding:.5rem 1rem;border-radius:999px;font-weight:800;font-size:.85rem}
+.tour .drag-hint{top:1.6rem;left:50%;transform:translateX(-50%)}
+.tour .vista{top:46%;left:56%}
+.tour .rooms{position:absolute;z-index:3;bottom:1.8rem;left:50%;transform:translateX(-50%);display:flex;gap:.4rem;background:rgba(4,14,18,.8);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:.45rem}
+.tour .rooms button{border:0;background:transparent;color:#c7d2cc;font-weight:800;padding:.65rem 1.3rem;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tour .rooms button.active{background:linear-gradient(135deg,var(--em),var(--em2));color:#03251a}
+/* AERIAL + FOOTER */
+.aerial{position:relative;height:88dvh;overflow:hidden}
+.aerial img{width:100%;height:100%;object-fit:cover}
+.aerial:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(3,8,14,.88),transparent 55%)}
+.aerial .cap{position:absolute;z-index:2;left:2rem;bottom:2.4rem;max-width:640px}
+.aerial h2{font-family:Georgia,serif;font-weight:400;font-size:clamp(2.2rem,5vw,3.8rem);line-height:1.1}
+.aerial h2 em{color:var(--em);font-style:italic}
+.aerial p{color:#d5ded8;line-height:1.7;margin-top:1rem}
+footer{background:#03060a;padding:3rem 2rem;display:flex;gap:2rem;flex-wrap:wrap;align-items:center;color:#93a39a}
+footer .f-logo{letter-spacing:.34em;color:#fff;font-size:1.1rem}footer .f-logo span{color:var(--em)}
+footer a{color:#c7d2cc;text-decoration:none;margin-right:1.4rem}
+@media(max-width:900px){.detail-grid{grid-template-columns:1fr}.tooltip{display:none}.band{left:8%;right:16%}
+ .panel{left:1rem;right:1rem;bottom:1rem;width:auto;padding:1.4rem}.top-actions .pill-btn:first-child{display:none}
+ .rail{right:.7rem}.logo .name{font-size:1rem}}
+</style></head><body>
+
+<!-- INTERACTIVE TOWER EXPLORER -->
+<section class="explorer" id="explorer">
+<img class="bg" id="heroBg" src="img-tower.jpg" alt="Aevara Residences tower at dusk">
+<div class="band" id="band"></div>
+<div class="topbar">
+<a class="logo" href="#"><span class="mark">A</span><span><span class="name">AEVARA <span>RESIDENCES</span></span>
+<small>Worli, South Mumbai • 20 Levels</small></span></a>
+<div class="top-actions"><a class="pill-btn" href="#tour">Private Previews Open</a>
+<a class="pill-btn solid" href="#detail">Book Private Tour</a></div>
+</div>
+
+<div class="panel">
+<div class="eyebrow">— INTERACTIVE TOWER EXPLORER</div>
+<h1>Where Architecture<br><em>Meets the Horizon.</em></h1>
+<p>Glide over any level on the facade to inspect availability, or choose a signature collection below to launch a drone approach and 360° interior tour.</p>
+<div id="collections"></div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+<nav class="rail" id="rail" aria-label="Tower levels"></nav>
+</section>
+
+<!-- LEVEL DETAIL -->
+<section class="detail" id="detail">
+<div class="facade"><img src="img-facade.jpg" alt="Aevara facade balconies"></div>
+<div class="detail-inner">
+<div class="detail-head">
+<button class="back" onclick="document.getElementById('explorer').scrollIntoView({behavior:'smooth'})">← Tower View</button>
+<h2 id="dLevel">Level 6</h2><span class="coll" id="dColl">THE EMERALD PODIUM RESIDENCES</span>
+</div>
+<div class="detail-grid">
+<div><div class="res-head">AVAILABLE RESIDENCES ON THIS LEVEL</div><div id="resList"></div></div>
+<aside class="selected"><div class="s-label">SELECTED RESIDENCE</div>
+<h3 id="sName"></h3><p id="sMeta"></p>
+<div class="btns">
+<button class="btn-em" onclick="document.getElementById('tour').scrollIntoView({behavior:'smooth'})">◎ 360° Living Lounge</button>
+<button class="btn-dark" onclick="setRoom(1)">◎ 360° Master Suite</button>
+<button class="btn-dark" onclick="setRoom(2)">● Golden-Hour Skyline</button>
+<a class="btn-dark" href="https://wa.me/910000000000?text=Hi%20Aevara%20Residences!%20I%20want%20details." target="_blank" rel="noopener">WhatsApp Concierge</a>
+</div></aside>
+</div></div>
+</section>
+
+<!-- 360 INTERIOR -->
+<section class="tour" id="tour">
+<img class="pano" id="pano" src="img-lounge.jpg" alt="Living lounge panorama" draggable="false">
+<div class="shade"></div>
+<div class="tag-chip drag-hint">⟷ Drag to look around • 360° Interior Tour</div>
+<div class="tag-chip vista">● Golden-Hour Skyline Vista</div>
+<div class="rooms" id="rooms">
+<button class="active" onclick="setRoom(0)">Grand Living Lounge</button>
+<button onclick="setRoom(1)">Master Suite</button>
+<button onclick="setRoom(2)">Golden-Hour Skyline</button>
+</div>
+</section>
+
+<!-- AERIAL -->
+<section class="aerial">
+<img src="img-aerial.jpg" alt="Aerial skyline at golden hour">
+<div class="cap"><div class="eyebrow">THE NEIGHBOURHOOD</div>
+<h2>Above the city,<br><em>beyond the ordinary.</em></h2>
+<p>Twenty levels of residences rising over Worli's skyline — private previews now open. Book a tour and experience the horizon from your future home.</p></div>
+</section>
+
+<footer>
+<span class="f-logo">AEVARA <span>RESIDENCES</span></span>
+<span><a href="#explorer">Tower Explorer</a><a href="#detail">Residences</a><a href="#tour">360° Tour</a></span>
+<span style="margin-left:auto">Worli, South Mumbai • 20 Levels</span>
+</footer>
+
+<script>
+const COLLECTIONS=[
+ {range:'L15–L20',levels:[15,20],name:'The Aevara Crown Penthouses',sub:'4 & 5 BHK Sky Mansions',price:'₹ 14.20 Cr+',type:'Penthouse'},
+ {range:'L08–L14',levels:[8,14],name:'The Horizon Sky Suites',sub:'3 & 4 BHK Corner Residences',price:'₹ 6.80 Cr+',type:'Sky Suite'},
+ {range:'L01–L07',levels:[1,7],name:'The Emerald Podium Residences',sub:'2.5 & 3 BHK Garden Decks',price:'₹ 3.45 Cr+',type:'Podium Residence'}];
+const VIEWS=['East (Fountain Plaza & Palm Greens)','West (Sunset Promenade)','North-East (Clubhouse & Water Court)','South (Sea Link Vista)'];
+let currentLevel=16,selectedRes=0;
+function collOf(level){return COLLECTIONS.find(c=>level>=c.levels[0]&&level<=c.levels[1])}
+function residences(level){
+ const c=collOf(level),base=level>=15?11.5:level>=8?5.6:3.1;
+ return [0,1,2].map(i=>{
+  const bhk=level>=15?(i===0?'5 BHK Sky Mansion':'4 BHK Penthouse'):level>=8?(i===1?'4 BHK Corner':'3 BHK Sky Suite'):(i===1?'3 BHK Corner Sanctuary':'2.5 BHK '+(i===0?'Podium Deck':'Garden View'));
+  const sqft=level>=15?3200+i*420:level>=8?1980+i*260:1320+i*160;
+  const price=(base+level*0.09+i*0.74).toFixed(2);
+  return {name:`Aevara Residence ${'ABC'[i]} — ${bhk}`,bhk,baths:(parseFloat(bhk)+0.5)+' Baths',sqft,view:VIEWS[(level+i)%4],price:`₹ ${price} Cr`,coll:c};
+ });}
+const rail=document.getElementById('rail'),band=document.getElementById('band'),tip=document.getElementById('tooltip');
+for(let l=20;l>=1;l--){const b=document.createElement('button');b.textContent=l;b.title='Level '+l;
+ b.onclick=()=>selectLevel(l,true);b.onmouseenter=()=>previewLevel(l);rail.appendChild(b)}
+function levelTop(level){return 12+(20-level)/19*62} /* % down the facade */
+function previewLevel(level){
+ const c=collOf(level),r=residences(level)[0];
+ band.style.top=levelTop(level)+'%';tip.style.top=`calc(${levelTop(level)}% - 40px)`;
+ tip.innerHTML=`<div class="t-lvl">Level ${level}</div><div class="t-name">${c.name.toUpperCase()}</div>
+ <p>${c.sub}<br>Starting from</p><div class="t-price">${r.price}</div>
+ <div class="t-cta" onclick="selectLevel(${level},true)">● Click to fly into Level ${level}</div>`;
+ [...rail.children].forEach(b=>b.classList.toggle('active',+b.textContent===level));
+}
+function selectLevel(level,scroll){
+ currentLevel=level;selectedRes=0;previewLevel(level);
+ const c=collOf(level),list=residences(level);
+ document.getElementById('dLevel').textContent='Level '+level;
+ document.getElementById('dColl').textContent=c.name.toUpperCase();
+ document.getElementById('resList').innerHTML=list.map((r,i)=>`
+  <button class="res ${i===selectedRes?'active':''}" onclick="pickRes(${i})">
+   <span><b>${r.name}</b><small>🛏 ${r.bhk} &nbsp;🛁 ${r.baths} &nbsp;△ ${r.sqft} sq.ft RERA Carpet &nbsp;● ${r.view}</small></span>
+   <span class="right"><span class="avail">AVAILABLE</span><div class="rprice">${r.price}</div></span>
+  </button>`).join('');
+ const r=list[selectedRes];
+ document.getElementById('sName').textContent=r.name;
+ document.getElementById('sMeta').textContent=`Level ${level} • ${r.sqft} sq.ft RERA Carpet • ${r.price} • ${r.view}`;
+ document.querySelectorAll('.collection').forEach(el=>el.classList.toggle('active',el.dataset.name===c.name));
+ if(scroll)document.getElementById('detail').scrollIntoView({behavior:'smooth'});
+}
+function pickRes(i){selectedRes=i;selectLevel(currentLevel,false)}
+document.getElementById('collections').innerHTML=COLLECTIONS.map(c=>`
+ <button class="collection" data-name="${c.name}" onclick="selectLevel(${c.levels[1]},true)">
+ <span class="lvl">${c.range}</span><span><b>${c.name}</b><small>${c.sub}</small></span>
+ <span class="price">${c.price}</span></button>`).join('');
+previewLevel(16);selectLevel(6,false);previewLevel(16);
+/* subtle hero parallax */
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;
+ const x=(e.clientX/innerWidth-.5)*14,y=(e.clientY/innerHeight-.5)*10;
+ document.getElementById('heroBg').style.transform=`scale(1.08) translate(${-x}px,${-y}px)`});
+/* 360 drag panorama */
+const ROOMS=['img-lounge.jpg','img-interior.jpg','img-skyline.jpg'];
+const pano=document.getElementById('pano');let px=-18,dragging=false,startX=0,startPx=0;
+function applyPano(){pano.style.transform=`translateX(${px}%)`}
+function setRoom(i){pano.src=ROOMS[i];px=-18;applyPano();
+ [...document.getElementById('rooms').children].forEach((b,j)=>b.classList.toggle('active',i===j));
+ if(i>0)document.getElementById('tour').scrollIntoView({behavior:'smooth'});}
+const tour=document.getElementById('tour');
+tour.addEventListener('pointerdown',e=>{dragging=true;startX=e.clientX;startPx=px;tour.setPointerCapture(e.pointerId)});
+tour.addEventListener('pointermove',e=>{if(!dragging)return;
+ px=Math.min(0,Math.max(-41,startPx+(e.clientX-startX)/innerWidth*55));applyPano()});
+tour.addEventListener('pointerup',()=>dragging=false);
+applyPano();
+</script></body></html>
